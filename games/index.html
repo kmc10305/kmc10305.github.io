@@ -43,7 +43,7 @@ const $=x=>document.querySelector(x),norm=v=>v.toLowerCase().replace(/\s/g,''),s
 const tabs=['전체','즐겨찾기','연구보고서','취미제작','공포','모험·생활','전략·액션','스포츠·테스트'],key='kmc.game.favorites.v1',query=$('#query')
 let fav=new Set(),last=-1,filter=0,duration,slide=0
 try{fav=new Set(JSON.parse(localStorage.getItem(key)||'[]'));last=games.findIndex(g=>g.path===localStorage.getItem('mk.last'));if(localStorage.getItem('mk.newMail36')!=='1'){fav.delete('13');if(last===13)last=-1;localStorage.setItem(key,JSON.stringify([...fav]));localStorage.setItem('mk.newMail36','1')}}catch{}
-const picks=[...new Set([last<0?13:last,13,0,11,10,8,9,14,4])],url=i=>base+games[i].path+(games[i].path==="LastGuest/"?"?v=district317":"")
+const picks=[...new Set([last<0?13:last,13,0,11,10,8,9,14,4])],url=i=>base+games[i].path+(games[i].path==="LastGuest/"?"?v=district317r1":"")
 function show(j){
  slide=(j+picks.length)%picks.length;let i=picks[slide],g=games[i]
  $('#scene').innerHTML='<img alt="" src="'+art[i===0?15:i===14?16:i]+'">'+(i===1?'<img class="jet" style="object-fit:contain" alt="" src="'+art[14]+'">':'')

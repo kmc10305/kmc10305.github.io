@@ -1,226 +1,82 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>03:17 마지막 손님 · 심야 거리</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		#status{background:linear-gradient(90deg,#020e12f5,#051118b0),url(aisle.png) center/cover;align-items:flex-start;box-sizing:border-box;padding-left:9vw;font-family:system-ui,sans-serif}
-#status-splash{display:none}
-#status strong{font-size:clamp(34px,6vw,86px);letter-spacing:-.05em}
-#status small{color:#8cead5;letter-spacing:.13em;font-weight:700}
-#status p{color:#c4d3d3}
-#status-progress{left:9vw;margin:0;width:70%;accent-color:#8cead5}
-#status-notice{z-index:1}
-@media(orientation:portrait){body:after{content:"가로로 돌리면 화면이 커집니다";position:fixed;left:0;right:0;top:8%;color:#96dfcf;text-align:center;pointer-events:none}}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#030b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>03:17 마지막 손님 · 심야 거리</title>
+<style>
+*{box-sizing:border-box}
+html,body,#stage{margin:0;position:fixed;inset:0;overflow:hidden;background:#030b10;color:#eafff9;touch-action:none;overscroll-behavior:none;font:600 14px system-ui,sans-serif}
+#stage{transform-origin:0 0;right:auto;bottom:auto;width:100%;height:100%}
+iframe{display:block;width:100%;height:100%;border:0}
+button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;border:1px solid #94f4d552;background:#031613cc;border-radius:9px;padding:9px 14px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #85efcb}
+#toggle{display:none;position:absolute;right:15%;top:max(5px,env(safe-area-inset-top));font-size:12px;line-height:1;padding:8px 11px}
+.mobile #toggle{display:block}
+#turn{display:none;position:absolute;inset:0;align-items:center;flex-direction:column;justify-content:flex-start;padding: max(5vh,env(safe-area-inset-top)) 10px 0;pointer-events:none;background:linear-gradient(#041611f5,transparent 29%)}
+#turn button{pointer-events:auto;background:#85edce;color:#062420;font-size:17px;min-height:48px;padding:10px 23px;display:flex;align-items:center;gap:12px}
+#turn p{font-size:13px;color:#b2cdc6;margin:10px 0}
+#flip{display:none;position:absolute;left:25%;top:5px;font-size:12px;line-height:1;padding:8px 11px}
+.sideways #flip{display:block}
+@media(orientation:portrait){body:not(.sideways) #turn{display:flex}body:not(.sideways) #toggle{display:none}}
 </style>
-		
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status"><small>MAJOR KIM ARCADE　 /　 심야 거리</small><strong>03:17 마지막 손님</strong><p>편의점 3분　·　대형마트 5분　·　PC방 3분</p><small>매장을 준비하고 있습니다…</small>
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
-		</div>
-
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":21359488,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+</head>
+<body>
+<div id="stage">
+<iframe title="03:17 마지막 손님 · 심야 거리" id="game" src="play.html?v=317r1" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+<button id="toggle" type="button">전체화면</button>
+<button id="flip" type="button">방향 반전</button>
+</div>
+<div id="turn"><button id="enter" type="button"><svg width="25" height="22" viewBox="0 0 25 22" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="1" y="5" width="23" height="13" rx="3"/><path d="M20 10v3"/></svg>가로로 플레이</button><p>화면 회전이 잠겨 있어도 사용할 수 있어요.</p></div>
+<script>
+const root=document.documentElement,stage=document.getElementById('stage'),game=document.getElementById('game'),toggle=document.getElementById('toggle'),flip=document.getElementById('flip')
+const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)
+const canFull=!!(root.requestFullscreen||root.webkitRequestFullscreen)
+let wide=false,reverse=false,requested=false
+function layout(){
+ const w=root.clientWidth,h=root.clientHeight,rotate=wide&&h>=w
+ document.body.classList.toggle('mobile',wide||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)
+ document.body.classList.toggle('sideways',rotate)
+ stage.style.width=(rotate?h:w)+'px'
+ stage.style.height=(rotate?w:h)+'px'
+ stage.style.transform=!rotate?'none':reverse?'translateY('+h+'px) rotate(-90deg)':'translateX('+w+'px) rotate(90deg)'
+ toggle.textContent=wide||isFull()?'원래 화면':'전체화면'
+ toggle.style.visibility=(!wide&&!canFull&&w>h)?'hidden':'visible'
+}
+function focusGame(){try{game.contentWindow.focus()}catch{}}
+async function expand(){
+ wide=true
+ layout()
+ try{
+  if(!isFull()&&canFull)await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
+  if(wide&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')
+ }catch{}
+ layout()
+ focusGame()
+}
+function restore(){
+ wide=false
+ try{screen.orientation.unlock()}catch{}
+ if(isFull())try{const p=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(p)p.catch(()=>{})}catch{}
+ layout()
+ focusGame()
+}
+function sync(){
+ if(isFull())requested=true
+ else if(requested){requested=false;wide=false;try{screen.orientation.unlock()}catch{}}
+ layout()
+}
+document.getElementById('enter').onclick=expand
+toggle.onclick=()=>wide||isFull()?restore():expand()
+flip.onclick=()=>{reverse=!reverse;layout();focusGame()}
+document.addEventListener('fullscreenchange',sync)
+document.addEventListener('webkitfullscreenchange',sync)
+window.addEventListener('resize',layout)
+window.addEventListener('orientationchange',()=>requestAnimationFrame(layout))
+if(window.visualViewport)window.visualViewport.addEventListener('resize',layout)
+layout()
+</script>
+</body>
 </html>
-
